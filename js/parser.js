@@ -30,12 +30,21 @@ GT.parser = (function () {
     ['お手元', 'おてもと'], ['ご承知', 'ごしょうち'], ['承知', 'しょうち'], ['大勢', 'おおぜい'],
   ].sort((a, b) => b[0].length - a[0].length);
 
+  /* 読みをかなで差し込むと、直後の助詞「は」「へ」が語の一部とみなされ「ハ」「ヘ」と読まれやすい。
+   * 差し込み位置に印を付け、直後の助詞を発音どおり「わ」「え」に置き換える。 */
+  const MARK = '\u0001';
+  function fixParticles(s) {
+    return s
+      .replace(new RegExp(MARK + '([はへ])', 'g'), (m, c) => (c === 'は' ? 'わ' : 'え'))
+      .split(MARK).join('');
+  }
+
   function applyYomi(text) {
     let out = '';
     let i = 0;
     outer: while (i < text.length) {
       for (const [k, v] of SPEECH_YOMI) {
-        if (text.startsWith(k, i)) { out += v; i += k.length; continue outer; }
+        if (text.startsWith(k, i)) { out += v + MARK; i += k.length; continue outer; }
       }
       out += text[i++];
     }
@@ -53,7 +62,7 @@ GT.parser = (function () {
       if (m[1] !== undefined) {
         const p = m[1].split('|');
         answer += p[0];
-        speech += p.length > 1 && p[1] !== '' ? p[1] : p[0];
+        speech += p.length > 1 && p[1] !== '' ? p[1] + MARK : p[0];
         for (let k = 2; k < p.length; k++) extras.push([p[k], p[0]]);
       } else {
         speech += m[2];
@@ -62,7 +71,7 @@ GT.parser = (function () {
     }
     answer += t.slice(last);
     speech += applyYomi(t.slice(last));
-    return { answer, speech, extras };
+    return { answer, speech: fixParticles(speech), extras };
   }
 
   function splitSentences(s) {
