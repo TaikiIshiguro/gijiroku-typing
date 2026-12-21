@@ -168,6 +168,49 @@ GT.speech = (function () {
     });
   }
 
+  /* ---- 発言冒頭の音切れ対策 ----
+   * 1) 再生中はごく小さな低周波音を流し続け、OS のオーディオ出力が省電力で休止しないようにする
+   * 2) 話者（音声）が切り替わる前の間に、次の音声で無音（音量0）の短い発話を行い、音声エンジンを準備させる
+   */
+  let audioCtx = null, keepNode = null;
+  function prime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) { /* 失敗しても読み上げ自体は可能 */ }
+  }
+  function startKeepAlive() {
+    prime();
+    if (!audioCtx || keepNode) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.frequency.value = 25;
+      gain.gain.value = 0.002;
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      keepNode = osc;
+    } catch (e) { keepNode = null; }
+  }
+  function stopKeepAlive() {
+    if (keepNode) { try { keepNode.stop(); } catch (e) { /* noop */ } keepNode = null; }
+  }
+
+  function warmup(voice) {
+    return new Promise((resolve) => {
+      const u = new SpeechSynthesisUtterance('ん。');
+      if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'ja-JP';
+      u.volume = 0;
+      u.rate = 1.5;
+      const t = setTimeout(resolve, 1500);
+      u.onend = u.onerror = () => { clearTimeout(t); resolve(); };
+      warmup.keep = u;
+      synth.speak(u);
+    });
+  }
+
   /** キューを再生。stop() で中断 */
   function play(queue, { volume = 1, onSpeaker, onEnd, onError } = {}) {
     let stopped = false;
@@ -177,12 +220,17 @@ GT.speech = (function () {
     synth.cancel();
     const sleep = (ms) => new Promise((r) => { wake = r; timer = setTimeout(r, ms); });
     let spoken = 0, instant = 0;
+    startKeepAlive();
+    const nextVoice = (i) => { for (let k = i; k < queue.length; k++) if (queue[k].type === 'speak') return queue[k].voice; return null; };
     (async () => {
-      for (const item of queue) {
+      await Promise.all([sleep(400), warmup(nextVoice(0))]);
+      for (let i = 0; i < queue.length; i++) {
+        const item = queue[i];
         if (stopped) return;
         if (item.type === 'pause') {
           if (item.turn && onSpeaker) onSpeaker(null);
-          await sleep(item.ms);
+          if (item.turn) await Promise.all([sleep(item.ms), warmup(nextVoice(i + 1))]);
+          else await sleep(item.ms);
         } else {
           if (onSpeaker) onSpeaker(item.speaker);
           const ms = await speakOne(item, volume, keep);
@@ -192,6 +240,7 @@ GT.speech = (function () {
             if (ms < 80 && item.text.length > 4) instant++;
             if (spoken === 3 && instant === 3 && !stopped) {
               stopped = true;
+              stopKeepAlive();
               synth.cancel();
               if (onError) onError();
               return;
@@ -200,6 +249,7 @@ GT.speech = (function () {
           if (keep.length > 20) keep.splice(0, keep.length - 20);
         }
       }
+      stopKeepAlive();
       if (!stopped) {
         if (onSpeaker) onSpeaker(null);
         if (onEnd) onEnd();
@@ -210,6 +260,7 @@ GT.speech = (function () {
         stopped = true;
         clearTimeout(timer);
         if (wake) wake();
+        stopKeepAlive();
         synth.cancel();
       },
     };
@@ -229,5 +280,5 @@ GT.speech = (function () {
 
   function cancel() { if (supported) synth.cancel(); }
 
-  return { supported, loadVoices, guessGender, isNatural, shortName, assign, buildQueue, play, sample, cancel };
+  return { supported, prime, loadVoices, guessGender, isNatural, shortName, assign, buildQueue, play, sample, cancel };
 })();

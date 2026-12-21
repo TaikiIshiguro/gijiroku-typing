@@ -9,6 +9,39 @@ GT.parser = (function () {
   const TOKEN_RE = /\{([^{}]*)\}|\[([^\[\]]*)\]/g;
   const cache = new Map();
 
+  /* 読み上げ時に共通で読みを置き換える語（文脈によらず読みが決まるもの）。
+   * 原稿側で {表記|よみ} が指定されている箇所には適用しない。長いものから順に置換する。 */
+  const SPEECH_YOMI = [
+    ['今日', 'きょう'], ['明日', 'あした'], ['昨日', 'きのう'], ['今年', 'ことし'], ['去年', 'きょねん'],
+    ['大人', 'おとな'], ['一人', 'ひとり'], ['二人', 'ふたり'], ['何人', 'なんにん'],
+    ['一番', 'いちばん'], ['一度', 'いちど'], ['一旦', 'いったん'], ['一緒', 'いっしょ'],
+    ['入って', 'はいって'], ['入る', 'はいる'], ['入れない', 'はいれない'], ['入れません', 'はいれません'],
+    ['入った', 'はいった'], ['以上', 'いじょう'], ['気に入', 'きにい'], ['入口', 'いりぐち'], ['入り口', 'いりぐち'],
+    ['担当者の方', 'たんとうしゃのかた'], ['の方々', 'のかたがた'], ['方々', 'かたがた'],
+    ['当日', 'とうじつ'], ['翌日', 'よくじつ'], ['前日', 'ぜんじつ'], ['同日', 'どうじつ'],
+    ['今週中', 'こんしゅうちゅう'], ['今月中', 'こんげつちゅう'], ['来週中', 'らいしゅうちゅう'],
+    ['来月中', 'らいげつちゅう'], ['年度内', 'ねんどない'], ['今年度', 'こんねんど'], ['来年度', 'らいねんど'],
+    ['上で', 'うえで'], ['細かい', 'こまかい'], ['細かく', 'こまかく'], ['残り', 'のこり'],
+    ['見積もり', 'みつもり'], ['見積り', 'みつもり'], ['人手', 'ひとで'], ['手間', 'てま'],
+    ['行います', 'おこないます'], ['行いました', 'おこないました'], ['行う', 'おこなう'], ['行われ', 'おこなわれ'],
+    ['行い', 'おこない'],
+    ['最中', 'さいちゅう'], ['重複', 'ちょうふく'], ['早急', 'さっきゅう'], ['施策', 'しさく'],
+    ['市場', 'しじょう'], ['工場', 'こうじょう'], ['一部', 'いちぶ'], ['全部', 'ぜんぶ'],
+    ['お手元', 'おてもと'], ['ご承知', 'ごしょうち'], ['承知', 'しょうち'], ['大勢', 'おおぜい'],
+  ].sort((a, b) => b[0].length - a[0].length);
+
+  function applyYomi(text) {
+    let out = '';
+    let i = 0;
+    outer: while (i < text.length) {
+      for (const [k, v] of SPEECH_YOMI) {
+        if (text.startsWith(k, i)) { out += v; i += k.length; continue outer; }
+      }
+      out += text[i++];
+    }
+    return out;
+  }
+
   function parseText(t) {
     let answer = '', speech = '', last = 0, m;
     const extras = [];
@@ -16,7 +49,7 @@ GT.parser = (function () {
     while ((m = TOKEN_RE.exec(t))) {
       const plain = t.slice(last, m.index);
       answer += plain;
-      speech += plain;
+      speech += applyYomi(plain);
       if (m[1] !== undefined) {
         const p = m[1].split('|');
         answer += p[0];
@@ -28,7 +61,7 @@ GT.parser = (function () {
       last = TOKEN_RE.lastIndex;
     }
     answer += t.slice(last);
-    speech += t.slice(last);
+    speech += applyYomi(t.slice(last));
     return { answer, speech, extras };
   }
 
@@ -64,5 +97,5 @@ GT.parser = (function () {
     return result;
   }
 
-  return { parseText, splitSentences, prepare };
+  return { parseText, splitSentences, prepare, applyYomi };
 })();

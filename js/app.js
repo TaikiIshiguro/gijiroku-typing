@@ -84,13 +84,13 @@
     { id: 'd', name: '', plate: '', look: 'f-long' },
   ];
   function setRoomDefault() {
-    GT.room.setPeople(DEFAULT_PEOPLE.map((p) => Object.assign({}, p, { plate: '　' })));
-    GT.room.setBoard('議事録タイピング', '本日の会議を選んでください');
+    GT.room.setPeople(DEFAULT_PEOPLE);
+    GT.room.setBoard('議事録タイピング');
     GT.room.setActive(null);
   }
   function setRoomScenario(scn) {
     GT.room.setPeople(scn.speakers.map((s) => ({ id: s.id, plate: s.plate || s.name, look: s.look })));
-    GT.room.setBoard(scn.board || scn.title, scn.boardSub || '');
+    GT.room.setBoard(scn.board || scn.title);
     GT.room.setActive(null);
   }
 
@@ -162,6 +162,7 @@
   // ---------- プレイ ----------
   async function startGame() {
     if (!state.scenario) return;
+    GT.speech.prime(); // クリック直後に音声出力を準備
     const scn = state.scenario;
     state.assignment = GT.speech.assign(scn.speakers, state.voices, state.settings, currentOverride());
     const queue = GT.speech.buildQueue(state.prepared, state.assignment, Number(state.settings.rate) || 1);

@@ -2,15 +2,15 @@
 window.GT = window.GT || {};
 
 GT.room = (function () {
-  const NS = 'http://www.w3.org/2000/svg';
-  const TABLE_Y = 470;
+  const TABLE_Y = 410; // 机の奥の縁（ノートPCの上端とほぼ同じ高さ）
+  const PERSON_SCALE = 0.95;
   let svg = null;
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function blinds() {
     let s = '';
-    for (let y = 122; y < 430; y += 14) s += `<rect x="72" y="${y}" width="276" height="9" fill="#e9e3d6" opacity="0.55"/>`;
+    for (let y = 132; y < 400; y += 14) s += `<rect x="72" y="${y}" width="276" height="9" fill="#e9e3d6" opacity="0.55"/>`;
     return s;
   }
 
@@ -29,91 +29,96 @@ GT.room = (function () {
   <linearGradient id="g-light" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#fffaf0" stop-opacity="0.55"/><stop offset="1" stop-color="#fffaf0" stop-opacity="0"/>
   </linearGradient>
+  <linearGradient id="g-person" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#343b48"/><stop offset="1" stop-color="#252a33"/>
+  </linearGradient>
   <radialGradient id="g-vignette" cx="0.5" cy="0.45" r="0.75">
     <stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/>
   </radialGradient>
 </defs>
 <rect width="1600" height="900" fill="url(#g-wall)"/>
-<rect width="1600" height="56" fill="#9d9282"/>
-<rect x="300" y="14" width="260" height="20" rx="4" fill="#fff8e8" opacity="0.8"/>
-<rect x="1040" y="14" width="260" height="20" rx="4" fill="#fff8e8" opacity="0.8"/>
-<polygon points="300,34 560,34 640,420 220,420" fill="url(#g-light)" opacity="0.5"/>
-<polygon points="1040,34 1300,34 1380,420 960,420" fill="url(#g-light)" opacity="0.5"/>
+<rect width="1600" height="50" fill="#9d9282"/>
+<rect x="250" y="12" width="240" height="18" rx="4" fill="#fff8e8" opacity="0.8"/>
+<rect x="1110" y="12" width="240" height="18" rx="4" fill="#fff8e8" opacity="0.8"/>
+<polygon points="250,30 490,30 570,400 170,400" fill="url(#g-light)" opacity="0.45"/>
+<polygon points="1110,30 1350,30 1430,400 1030,400" fill="url(#g-light)" opacity="0.45"/>
 <!-- 窓 -->
-<rect x="56" y="104" width="308" height="340" rx="4" fill="#8a8172"/>
-<rect x="68" y="116" width="284" height="316" fill="url(#g-sky)"/>
-<rect x="90" y="330" width="40" height="102" fill="#5d6a80" opacity="0.6"/>
-<rect x="140" y="300" width="56" height="132" fill="#56627a" opacity="0.6"/>
-<rect x="210" y="350" width="36" height="82" fill="#5d6a80" opacity="0.6"/>
-<rect x="260" y="315" width="60" height="117" fill="#4f5b72" opacity="0.6"/>
+<rect x="56" y="114" width="308" height="300" rx="4" fill="#8a8172"/>
+<rect x="68" y="126" width="284" height="288" fill="url(#g-sky)"/>
+<rect x="90" y="320" width="40" height="94" fill="#5d6a80" opacity="0.6"/>
+<rect x="140" y="290" width="56" height="124" fill="#56627a" opacity="0.6"/>
+<rect x="210" y="340" width="36" height="74" fill="#5d6a80" opacity="0.6"/>
+<rect x="260" y="305" width="60" height="109" fill="#4f5b72" opacity="0.6"/>
 ${blinds()}
-<rect x="206" y="116" width="8" height="316" fill="#8a8172"/>
-<!-- ホワイトボード -->
-<rect x="548" y="84" width="504" height="262" rx="6" fill="#9aa1a8"/>
-<rect x="558" y="94" width="484" height="242" fill="#f7f8f6"/>
-<rect x="580" y="340" width="440" height="10" rx="3" fill="#8a9097"/>
-<rect x="620" y="334" width="28" height="7" rx="2" fill="#2d5fa8"/>
-<rect x="656" y="334" width="28" height="7" rx="2" fill="#b33a3a"/>
-<text id="wb-title" x="800" y="150" text-anchor="middle" class="wb-text wb-head"></text>
-<text id="wb-sub" x="800" y="196" text-anchor="middle" class="wb-text wb-sub"></text>
-<path d="M600 246 q40 -12 80 0 t80 0 M600 282 q30 -10 60 0 t60 0 t60 0 M860 252 l120 0 M860 286 l90 0" stroke="#7b8fb3" stroke-width="3" fill="none" opacity="0.45"/>
+<rect x="206" y="126" width="8" height="288" fill="#8a8172"/>
+<!-- ホワイトボード（会議名） -->
+<rect x="490" y="58" width="620" height="60" rx="5" fill="#9aa1a8"/>
+<rect x="498" y="64" width="604" height="48" fill="#f7f8f6"/>
+<text id="wb-title" x="800" y="98" text-anchor="middle" class="wb-text wb-head"></text>
 <!-- 時計 -->
-<circle cx="1300" cy="150" r="38" fill="#f4f1ea" stroke="#6f6658" stroke-width="6"/>
-<line x1="1300" y1="150" x2="1300" y2="124" stroke="#333" stroke-width="4" stroke-linecap="round"/>
-<line id="clock-min" x1="1300" y1="150" x2="1322" y2="160" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1520" cy="170" r="30" fill="#f4f1ea" stroke="#6f6658" stroke-width="6"/>
+<line x1="1520" y1="170" x2="1520" y2="148" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+<line id="clock-min" x1="1520" y1="170" x2="1542" y2="180" stroke="#333" stroke-width="3" stroke-linecap="round"/>
 <!-- 観葉植物 -->
-<path d="M1500 470 q-40 -120 -10 -200 q20 60 18 120 q10 -110 60 -150 q-10 90 -40 160 q50 -60 80 -60 q-40 60 -80 130z" fill="#4c6b4a"/>
-<rect x="1470" y="440" width="80" height="60" rx="6" fill="#6d5a48"/>
+<path d="M1530 ${TABLE_Y} q-40 -120 -10 -200 q20 60 18 120 q10 -110 60 -150 q-10 90 -40 160 q50 -60 80 -60 q-40 60 -80 130z" fill="#4c6b4a"/>
 <!-- 参加者 -->
 <g id="people"></g>
 <!-- 机 -->
 <polygon points="110,${TABLE_Y} 1490,${TABLE_Y} 1900,900 -300,900" fill="url(#g-table)"/>
 <polygon points="110,${TABLE_Y} 1490,${TABLE_Y} 1500,${TABLE_Y + 6} 100,${TABLE_Y + 6}" fill="#8b6a50"/>
-<g id="plates"></g>
 <!-- 机上の小物 -->
 <g opacity="0.9">
-  <rect x="150" y="510" width="120" height="80" rx="3" fill="#ecebe6" transform="rotate(-8 210 550)"/>
-  <rect x="1330" y="520" width="110" height="78" rx="3" fill="#ecebe6" transform="rotate(6 1385 560)"/>
-  <ellipse cx="300" cy="610" rx="26" ry="9" fill="#2b211a"/>
-  <rect x="276" y="576" width="48" height="36" rx="5" fill="#f1efe9"/>
-  <ellipse cx="1290" cy="630" rx="26" ry="9" fill="#2b211a"/>
-  <rect x="1266" y="596" width="48" height="36" rx="5" fill="#2f4a6b"/>
+  <rect x="150" y="470" width="120" height="80" rx="3" fill="#ecebe6" transform="rotate(-8 210 510)"/>
+  <rect x="1330" y="480" width="110" height="78" rx="3" fill="#ecebe6" transform="rotate(6 1385 520)"/>
+  <ellipse cx="300" cy="590" rx="26" ry="9" fill="#2b211a"/>
+  <rect x="276" y="556" width="48" height="36" rx="5" fill="#f1efe9"/>
+  <ellipse cx="1290" cy="610" rx="26" ry="9" fill="#2b211a"/>
+  <rect x="1266" y="576" width="48" height="36" rx="5" fill="#2f4a6b"/>
 </g>
-<rect width="1600" height="900" fill="url(#g-vignette)" pointer-events="none"/>`;
+<rect width="1600" height="900" fill="url(#g-vignette)" pointer-events="none"/>
+<!-- 名前 -->
+<g id="labels"></g>`;
   }
 
-  /** シルエット 1 人分（原点＝机の縁の中心） */
+  /* ---- シルエット（原点＝机の縁の中心、上が負） ---- */
+  function bodyPath(w) {
+    return `M${-w - 8} 14 L${-w - 3} -50 C${-w} -88 ${-w + 14} -104 ${-w + 40} -113 ` +
+      `C${-w + 62} -120 -36 -124 -23 -134 L-17 -160 L17 -160 L23 -134 ` +
+      `C36 -124 ${w - 62} -120 ${w - 40} -113 C${w - 14} -104 ${w} -88 ${w + 3} -50 L${w + 8} 14 Z`;
+  }
+  const HEAD = 'M0 -258 C30 -258 46 -236 46 -206 C46 -192 44 -182 41 -174 C36 -160 22 -150 0 -148 ' +
+    'C-22 -150 -36 -160 -41 -174 C-44 -182 -46 -192 -46 -206 C-46 -236 -30 -258 0 -258 Z';
+  const EARS = '<ellipse cx="-46" cy="-200" rx="7" ry="13"/><ellipse cx="46" cy="-200" rx="7" ry="13"/>';
+  const HAIR = {
+    short: 'M-48 -198 C-52 -246 -24 -268 2 -266 C32 -265 52 -244 48 -198 C46 -214 40 -226 30 -232 C10 -240 -16 -238 -34 -228 C-42 -222 -46 -212 -48 -198 Z',
+    young: 'M-50 -194 C-60 -252 -26 -280 6 -274 C40 -272 60 -246 50 -194 C46 -220 30 -230 16 -226 C4 -238 -10 -236 -20 -226 C-34 -224 -44 -214 -50 -194 Z',
+    older: 'M-47 -186 C-51 -210 -46 -226 -38 -230 L-39 -186 Z M47 -186 C51 -210 46 -226 38 -230 L39 -186 Z M-30 -246 C-14 -256 14 -256 30 -246 C14 -251 -14 -251 -30 -246 Z',
+    long: 'M-54 -200 C-58 -256 -28 -278 0 -278 C28 -278 58 -256 54 -200 C54 -170 60 -140 68 -104 C40 -94 -40 -94 -68 -104 C-60 -140 -54 -170 -54 -200 Z',
+    bob: 'M-54 -198 C-58 -256 -28 -276 0 -276 C28 -276 58 -256 54 -198 C54 -178 56 -160 59 -144 C40 -137 -40 -137 -59 -144 C-56 -160 -54 -178 -54 -198 Z',
+    bun: 'M-49 -200 C-52 -248 -26 -268 0 -268 C26 -268 52 -248 49 -200 C46 -222 30 -238 0 -240 C-30 -238 -46 -222 -49 -200 Z',
+  };
+  const GLASSES = '<g fill="none" stroke="#a7b1c2" stroke-width="2.5" opacity="0.8"><rect x="-34" y="-214" width="26" height="17" rx="6"/><rect x="8" y="-214" width="26" height="17" rx="6"/><path d="M-8 -207 h16"/></g>';
+
   function person(look) {
-    const body = 'M-80 6 C-80 -52 -56 -80 -20 -86 L20 -86 C56 -80 80 -52 80 6 Z';
-    const neck = '<rect x="-15" y="-106" width="30" height="26" rx="8"/>';
-    const head = '<ellipse cx="0" cy="-142" rx="33" ry="39"/>';
-    let back = '', front = '', extra = '';
+    const female = look.startsWith('f-');
+    const w = female ? 92 : 106;
+    let back = '', front = '', detail = '';
     switch (look) {
-      case 'f-long':
-        back = '<path d="M-40 -146 C-44 -196 44 -196 40 -146 L46 -82 C20 -74 -20 -74 -46 -82 Z"/>';
-        break;
-      case 'f-bob':
-        back = '<path d="M-41 -146 C-44 -196 44 -196 41 -146 L42 -108 C20 -100 -20 -100 -42 -108 Z"/>';
-        break;
-      case 'f-bun':
-        back = '<circle cx="0" cy="-190" r="20"/>';
-        front = '<path d="M-35 -150 C-36 -188 36 -188 35 -150 C28 -170 -28 -170 -35 -150 Z"/>';
-        break;
-      case 'm-older':
-        front = '<path d="M-35 -136 C-38 -150 -34 -160 -30 -158 L-30 -132 Z M35 -136 C38 -150 34 -160 30 -158 L30 -132 Z"/>';
-        extra = '<path d="M-22 -146 h16 M6 -146 h16" stroke="#9aa6b8" stroke-width="2.5" opacity="0.7"/>';
-        break;
-      case 'm-glasses':
-        front = '<path d="M-35 -146 C-38 -190 38 -190 35 -146 C30 -168 -30 -168 -35 -146 Z"/>';
-        extra = '<rect x="-25" y="-150" width="20" height="12" rx="4" fill="none" stroke="#9aa6b8" stroke-width="2.5" opacity="0.75"/><rect x="5" y="-150" width="20" height="12" rx="4" fill="none" stroke="#9aa6b8" stroke-width="2.5" opacity="0.75"/>';
-        break;
-      case 'm-young':
-        front = '<path d="M-36 -142 C-42 -194 40 -200 37 -146 C30 -176 -6 -170 -36 -142 Z"/>';
-        break;
-      default: // m-short
-        front = '<path d="M-35 -146 C-38 -190 38 -190 35 -146 C30 -168 -30 -168 -35 -146 Z"/>';
+      case 'f-long': back = `<path d="${HAIR.long}"/>`; break;
+      case 'f-bob': back = `<path d="${HAIR.bob}"/>`; break;
+      case 'f-bun': back = '<circle cx="0" cy="-270" r="22"/>'; front = `<path d="${HAIR.bun}"/>`; break;
+      case 'm-older': front = `<path d="${HAIR.older}"/>`; detail = GLASSES; break;
+      case 'm-glasses': front = `<path d="${HAIR.short}"/>`; detail = GLASSES; break;
+      case 'm-young': front = `<path d="${HAIR.young}"/>`; break;
+      default: front = `<path d="${HAIR.short}"/>`;
     }
-    return `${back}${body}${neck}${head}${front}${extra}`;
+    // 襟元（男性はシャツの襟とネクタイ、女性は襟ぐり）
+    const collar = female
+      ? '<path d="M-26 -134 C-14 -116 14 -116 26 -134 L18 -134 C8 -124 -8 -124 -18 -134 Z" fill="#4b5363"/>'
+      : '<path d="M-24 -134 L-4 -100 L0 -108 L4 -100 L24 -134 L15 -138 L0 -118 L-15 -138 Z" fill="#5b6373"/><path d="M-5 -116 L5 -116 L8 -60 L0 -48 L-8 -60 Z" fill="#1f242c"/>';
+    const lapel = female ? '' : `<path d="M-24 -134 L-40 -70 M24 -134 L40 -70" stroke="#3f4756" stroke-width="3" fill="none"/>`;
+    const arms = `<path d="M${-w + 22} -66 L${-w + 26} 14 M${w - 22} -66 L${w - 26} 14" stroke="#1e2229" stroke-width="3" fill="none" opacity="0.7"/>`;
+    return `${back}<path d="${bodyPath(w)}"/>${arms}${lapel}${collar}${EARS}<path d="${HEAD}"/>${front}${detail}`;
   }
 
   function init(el) {
@@ -124,43 +129,42 @@ ${blinds()}
     const d = new Date();
     const ang = (d.getMinutes() / 60) * Math.PI * 2;
     const m = svg.querySelector('#clock-min');
-    m.setAttribute('x2', 1300 + Math.sin(ang) * 30);
-    m.setAttribute('y2', 150 - Math.cos(ang) * 30);
+    m.setAttribute('x2', 1520 + Math.sin(ang) * 26);
+    m.setAttribute('y2', 170 - Math.cos(ang) * 26);
   }
 
-  function setBoard(title, sub) {
+  function setBoard(title) {
     svg.querySelector('#wb-title').textContent = title || '';
-    svg.querySelector('#wb-sub').textContent = sub || '';
   }
 
-  /** speakers: [{id, name, look}] */
+  /** speakers: [{id, plate, look}] */
   function setPeople(speakers) {
-    const g = svg.querySelector('#people');
-    const plates = svg.querySelector('#plates');
     const n = speakers.length;
-    const left = 250, right = 1350;
-    let html = '', ph = '';
+    const left = n >= 5 ? 240 : 300, right = 1600 - left;
+    let html = '', labels = '';
     speakers.forEach((sp, i) => {
       const x = n === 1 ? 800 : left + ((right - left) * i) / (n - 1);
-      const s = 1.22 - (Math.abs(x - 800) / 800) * 0.12;
-      const tone = ['#2c333f', '#2f3542', '#2a303b', '#313846', '#2d3340'][i % 5];
-      html += `<g class="person" data-id="${esc(sp.id)}" transform="translate(${x} ${TABLE_Y + 2}) scale(${s.toFixed(3)})">
-        <rect x="-64" y="-150" width="128" height="160" rx="16" fill="#5a5f68"/>
-        <g class="figure" fill="${tone}">${person(sp.look)}</g>
+      html += `<g class="person" data-id="${esc(sp.id)}" transform="translate(${x.toFixed(1)} ${TABLE_Y + 6}) scale(${PERSON_SCALE})">
+        <rect x="-70" y="-176" width="140" height="190" rx="18" fill="#585d66"/>
+        <g class="figure" fill="url(#g-person)">${person(sp.look || 'm-short')}</g>
       </g>`;
-      ph += `<g class="plate" data-id="${esc(sp.id)}" transform="translate(${x} ${TABLE_Y + 34})">
-        <polygon points="-62,-16 62,-16 66,16 -66,16" fill="#f4f1ea"/>
-        <polygon points="-66,16 66,16 66,20 -66,20" fill="#cfc8ba"/>
-        <text y="7" text-anchor="middle" class="plate-text">${esc(sp.plate || sp.name)}</text>
-      </g>`;
+      const text = sp.plate || '';
+      if (text.trim()) {
+        const wLabel = Math.max(70, [...text].length * 18 + 26);
+        const y = TABLE_Y + 6 - 278 * PERSON_SCALE - 26;
+        labels += `<g class="label" data-id="${esc(sp.id)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
+          <rect x="${-wLabel / 2}" y="-16" width="${wLabel}" height="32" rx="16"/>
+          <text y="7" text-anchor="middle">${esc(text)}</text>
+        </g>`;
+      }
     });
-    g.innerHTML = html;
-    plates.innerHTML = ph;
+    svg.querySelector('#people').innerHTML = html;
+    svg.querySelector('#labels').innerHTML = labels;
   }
 
   function setActive(id) {
     if (!svg) return;
-    svg.querySelectorAll('.person.speaking, .plate.speaking').forEach((e) => e.classList.remove('speaking'));
+    svg.querySelectorAll('.speaking').forEach((e) => e.classList.remove('speaking'));
     if (!id) return;
     svg.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach((e) => e.classList.add('speaking'));
   }

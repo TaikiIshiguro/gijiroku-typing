@@ -8,7 +8,7 @@
   --accent-dark: #164a85;
   --danger: #b3261e;
   --win-bg: #f6f7f9;
-  --lid-top: 41vh;
+  --lid-top: 45vh;
 }
 
 * { box-sizing: border-box; }
@@ -34,18 +34,18 @@ button, select, input, textarea { font: inherit; color: inherit; }
   display: block;
 }
 .wb-text { font-family: "Yu Gothic", "Meiryo", sans-serif; fill: #24406e; }
-.wb-head { font-size: 34px; font-weight: 700; }
-.wb-sub { font-size: 22px; fill: #3d5a8a; }
-.plate-text { font-size: 17px; fill: #2b2b2b; font-family: "Yu Gothic", "Meiryo", sans-serif; font-weight: 700; }
+.wb-head { font-size: 28px; font-weight: 700; }
+.label rect { fill: rgba(255, 255, 255, 0.92); stroke: rgba(30, 36, 48, 0.25); stroke-width: 1.5; }
+.label text { font-family: "BIZ UDPGothic", "Yu Gothic", "Meiryo", sans-serif; font-size: 18px; font-weight: 700; fill: #1f2430; }
 
-.person .figure { transition: filter 0.25s, fill 0.25s; }
+.person .figure { transition: filter 0.25s; }
 body.hl .person.speaking .figure {
-  filter: drop-shadow(0 0 10px rgba(255, 214, 140, 0.95)) drop-shadow(0 0 26px rgba(255, 190, 90, 0.6));
+  filter: drop-shadow(0 0 8px rgba(255, 214, 140, 0.95)) drop-shadow(0 0 22px rgba(255, 190, 90, 0.6));
   animation: talk 0.5s ease-in-out infinite alternate;
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
-body.hl .plate.speaking polygon:first-child { fill: #ffe9b3; }
+body.hl .label.speaking rect { fill: #ffd98a; stroke: #c98a00; }
 @keyframes talk {
   from { transform: translateY(0); }
   to { transform: translateY(-1.5px); }
@@ -181,7 +181,7 @@ h3 { font-size: 1.05em; margin-bottom: 0.6em; }
 .note { color: var(--ink-sub); font-size: 0.9em; margin: 0.6em 0; }
 
 .tbl { width: 100%; border-collapse: collapse; font-size: 0.95em; }
-.tbl th, .tbl td { text-align: left; padding: 0.45em 0.6em; border-bottom: 1px solid #e2e5ea; vertical-align: middle; }
+.tbl th, .tbl td { text-align: left; padding: 0.35em 0.6em; border-bottom: 1px solid #e2e5ea; vertical-align: middle; }
 .tbl th { background: #eef1f5; font-weight: 700; position: sticky; top: 0; z-index: 1; }
 .tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tbl select { max-width: 100%; padding: 0.2em; }
@@ -251,12 +251,12 @@ h3 { font-size: 1.05em; margin-bottom: 0.6em; }
 .scn-best { color: var(--ink-sub); font-size: 0.85em; text-align: right; }
 
 /* ---------- 準備画面 ---------- */
-.brief-body { padding: 1.4em 1.8em; }
+.brief-body { padding: 1em 1.6em; }
 .brief-cat { margin: 0 0 0.3em; color: var(--accent); font-weight: 700; font-size: 0.9em; }
 .brief-head h2 { font-size: 1.45em; }
-.brief-meta { margin: 0.3em 0 1.2em; color: var(--ink-sub); }
+.brief-meta { margin: 0.3em 0 0.9em; color: var(--ink-sub); }
 .brief-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8em; }
-.brief-rules ul { margin: 0; padding-left: 1.2em; line-height: 1.75; }
+.brief-rules ul { margin: 0; padding-left: 1.2em; line-height: 1.65; }
 .brief-rules strong { color: #8a2d16; }
 
 /* ---------- メモ帳 ---------- */
@@ -416,5 +416,5 @@ h3 { font-size: 1.05em; margin-bottom: 0.6em; }
 .toast[hidden] { display: none; }
 
 @media (max-height: 640px) {
-  :root { --lid-top: 34vh; }
+  :root { --lid-top: 42vh; }
 }
