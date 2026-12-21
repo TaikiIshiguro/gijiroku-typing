@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>議事録タイピング</title>
+<meta name="description" content="会議の音声を聞きながら、その場で全文議事録を作成するタイピングゲーム">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg id="room" aria-hidden="true"></svg>
+
+<div id="laptop">
+  <div class="lid">
+    <div class="camera"></div>
+    <div class="screen" id="screen">
+
+      <!-- 会議選択 -->
+      <section class="view win" id="view-menu">
+        <header class="titlebar"><span class="app-icon"></span><span class="ttl">議事録タイピング</span><span class="winbtns"><i>─</i><i>□</i><i>✕</i></span></header>
+        <div class="win-body menu-body">
+          <aside class="menu-side">
+            <h1 class="logo"><span>議事録</span><span>タイピング</span></h1>
+            <p class="tagline">聞き直しはできません。<br>会議の発言を、その場で全文記録してください。</p>
+            <div class="warn" id="voice-warning" hidden></div>
+            <nav class="side-nav">
+              <button class="btn" data-nav="records">記録を見る</button>
+              <button class="btn" data-nav="settings">設定</button>
+            </nav>
+            <p class="hint">推奨ブラウザ：Microsoft Edge<br>（日本語音声の種類が多いため）</p>
+          </aside>
+          <section class="menu-main">
+            <div class="list-head">
+              <h2>会議を選ぶ</h2>
+              <button class="btn btn-ghost" id="btn-random">ランダムに選ぶ</button>
+            </div>
+            <ul class="scenario-list scroll" id="scenario-list"></ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- 開始前の説明 -->
+      <section class="view win" id="view-brief" hidden>
+        <header class="titlebar"><span class="app-icon"></span><span class="ttl">会議の準備</span><span class="winbtns"><i>─</i><i>□</i><i>✕</i></span></header>
+        <div class="win-body brief-body scroll">
+          <div class="brief-head">
+            <p class="brief-cat" id="brief-cat"></p>
+            <h2 id="brief-title"></h2>
+            <p class="brief-meta" id="brief-meta"></p>
+          </div>
+          <div class="brief-cols">
+            <div class="brief-rules">
+              <h3>ルール</h3>
+              <ul>
+                <li>原稿は表示されません。<strong>聞こえた発言をそのまま</strong>入力してください。</li>
+                <li><strong>話者が変わったら必ず改行</strong>します（採点対象）。話者名は入力不要です。</li>
+                <li>読点（、）の有無は問いません。<strong>文末の句点（。）は採点対象</strong>です。</li>
+                <li>「えー」「あのー」などの言いよどみは入力不要です。</li>
+                <li>漢字変換の表記揺れ（「打合せ」「打ち合わせ」など）はある程度許容されます。</li>
+                <li>聞き直し・一時停止はできません。貼り付けもできません。</li>
+                <li>会議が終わってから<strong>60秒後</strong>に自動で提出されます。</li>
+              </ul>
+            </div>
+            <div class="brief-speakers">
+              <h3>出席者と音声</h3>
+              <table class="tbl" id="brief-speakers"></table>
+              <p class="note">読み上げ速度：<span id="brief-rate"></span>（設定で変更できます）</p>
+            </div>
+          </div>
+        </div>
+        <footer class="win-foot">
+          <button class="btn" data-nav="menu">戻る</button>
+          <button class="btn btn-primary" id="btn-start">会議を開始する</button>
+        </footer>
+      </section>
+
+      <!-- プレイ（メモ帳風エディタ） -->
+      <section class="view win notepad" id="view-play" hidden>
+        <header class="titlebar"><span class="app-icon notepad-icon"></span><span class="ttl" id="doc-title">無題 - メモ帳</span><span class="winbtns"><i>─</i><i>□</i><i>✕</i></span></header>
+        <div class="menubar">
+          <span>ファイル(F)</span><span>編集(E)</span><span>書式(O)</span><span>表示(V)</span><span>ヘルプ(H)</span>
+          <button class="btn btn-submit" id="btn-submit">議事録を提出</button>
+        </div>
+        <div class="editor-wrap">
+          <textarea id="editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="議事録入力欄"></textarea>
+          <div class="countdown" id="countdown" hidden></div>
+        </div>
+        <footer class="statusbar">
+          <span id="st-pos">行 1、列 1</span>
+          <span id="st-count">0 文字</span>
+          <span id="st-time">経過 00:00</span>
+          <span id="st-state" class="st-state">準備中</span>
+        </footer>
+      </section>
+
+      <!-- 結果 -->
+      <section class="view win" id="view-result" hidden>
+        <header class="titlebar"><span class="app-icon"></span><span class="ttl">採点結果</span><span class="winbtns"><i>─</i><i>□</i><i>✕</i></span></header>
+        <div class="win-body result-body">
+          <div class="result-summary">
+            <p class="result-title" id="res-title"></p>
+            <div class="rank-box">
+              <div class="rank" id="res-rank">-</div>
+              <div>
+                <div class="score-label">総合スコア</div>
+                <div class="score" id="res-score">0</div>
+                <div class="newrec" id="res-new" hidden>自己ベスト更新！</div>
+              </div>
+            </div>
+            <dl class="metrics" id="res-metrics"></dl>
+          </div>
+          <div class="result-diff">
+            <div class="diff-head">
+              <h3>原稿との照合</h3>
+              <p class="legend"><span class="d-sub">誤り</span><span class="d-miss">抜け</span><span class="d-extra">余分</span><span class="d-miss d-nl">↵</span>改行漏れ</p>
+            </div>
+            <div class="diff scroll" id="res-diff"></div>
+          </div>
+        </div>
+        <footer class="win-foot">
+          <button class="btn" data-nav="records">記録を見る</button>
+          <button class="btn" data-nav="menu">別の会議を選ぶ</button>
+          <button class="btn btn-primary" id="btn-retry">もう一度</button>
+        </footer>
+      </section>
+
+      <!-- 記録 -->
+      <section class="view win" id="view-records" hidden>
+        <header class="titlebar"><span class="app-icon"></span><span class="ttl">記録</span><span class="winbtns"><i>─</i><i>□</i><i>✕</i></span></header>
+        <div class="win-body records-body">
+          <div class="rec-col">
+            <h3>会議ごとの自己ベスト</h3>
+            <div class="scroll rec-scroll"><table class="tbl" id="rec-best"></table></div>
+          </div>
+          <div class="rec-col">
+            <h3>履歴（直近 100 件）</h3>
+            <div class="scroll rec-scroll"><table class="tbl" id="rec-history"></table></div>
+          </div>
+        </div>
+        <footer class="win-foot">
+          <button class="btn btn-danger" id="btn-clear">記録をすべて削除</button>
+          <button class="btn btn-primary" data-nav="menu">戻る</button>
+        </footer>
+      </section>
+
+      <!-- 設定 -->
+      <section class="view win" id="view-settings" hidden>
+        <header class="titlebar"><span class="app-icon"></span><span class="ttl">設定</span><span class="winbtns"><i>─</i><i>□</i><i>✕</i></span></header>
+        <div class="win-body settings-body scroll">
+          <div class="set-grid">
+            <label for="set-rate">読み上げ速度</label>
+            <select id="set-rate">
+              <option value="0.8">0.8 倍（ゆっくり）</option>
+              <option value="0.9">0.9 倍</option>
+              <option value="1">1.0 倍（標準）</option>
+              <option value="1.1">1.1 倍</option>
+              <option value="1.2">1.2 倍（速い）</option>
+            </select>
+            <label for="set-volume">音量</label>
+            <div class="range"><input type="range" id="set-volume" min="0" max="100" step="5"><span id="set-volume-val"></span></div>
+            <label for="set-highlight">話者ハイライト</label>
+            <label class="check"><input type="checkbox" id="set-highlight"> 発言中の人物を光らせる</label>
+          </div>
+          <h3>利用する音声</h3>
+          <p class="note">このブラウザで使える日本語音声です。性別は会議の出席者への自動割り当てに使います。</p>
+          <table class="tbl" id="set-voices"></table>
+        </div>
+        <footer class="win-foot">
+          <button class="btn btn-primary" data-nav="menu">戻る</button>
+        </footer>
+      </section>
+
+      <!-- ダイアログ -->
+      <div class="modal" id="modal" hidden>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-msg">
+          <p id="modal-msg"></p>
+          <div class="dialog-btns">
+            <button class="btn" id="modal-cancel">キャンセル</button>
+            <button class="btn btn-primary" id="modal-ok">OK</button>
+          </div>
+        </div>
+      </div>
+      <div class="toast" id="toast" hidden></div>
+    </div>
+  </div>
+  <div class="base"><div class="notch"></div></div>
+</div>
+
+<script src="js/variants.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/scoring.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/room.js"></script>
+<script src="js/scenarios/01-sales-weekly.js"></script>
+<script src="js/scenarios/09-chonaikai.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
